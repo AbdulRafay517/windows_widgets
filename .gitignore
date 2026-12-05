@@ -1,0 +1,28 @@
+# Build & dependencies
+build/
+dist/
+out/
+bin/
+obj/
+node_modules/
+__pycache__/
+*.pyc
+
+# Binaries & artifacts
+*.dll
+*.exe
+*.pdb
+*.msix
+*.appx
+*.log
+
+# IDE & OS
+.vs/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local backups & secrets
+backup/
+.env
+.env.local
