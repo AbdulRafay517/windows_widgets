@@ -8,7 +8,7 @@ tests, and third-party license notices.
 
 | Widget | Version | Description |
 | --- | --- | --- |
-| _None yet_ | — | — |
+| [lockscreen](widgets/lockscreen/README.md) | 1.0.0 | Lock screen GitHub heatmap and AI agent quota widgets |
 
 Open a widget's README for installation, configuration, dependencies, and validation.
 
