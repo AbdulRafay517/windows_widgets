@@ -23,7 +23,7 @@ static class Cards
 
     // One aligned row per provider: name column + one cell per window ("5h 91", hairline bar beneath).
     // Cells stay one line wide; the reset of the tightest window under 40% goes in the footer, left of the refresh timer.
-    // ${refresh} ("Refresh in 87s") is injected by Provider on every 1s tick, not built here.
+    // ${refresh} ("Next refresh 2:43 AM") is injected by Provider after each fetch, not built here.
     const string Quotas = """
         {"type":"AdaptiveCard","$schema":"http://adaptivecards.io/schemas/adaptive-card.json","version":"1.5","body":[
           {"type":"ColumnSet","$data":"${rows}","spacing":"small","columns":[

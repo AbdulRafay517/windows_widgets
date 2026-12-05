@@ -42,7 +42,7 @@ The WSL home is written to `config.json` next to the exe. Delete `wslHome` from 
 
 ## Refresh
 
-The provider fetches every source every 2 minutes. It also fetches immediately on session lock, on resume from sleep, and when a widget comes on screen with data older than 2 minutes. While a widget is on screen (the host has called Activate but not yet Deactivate), its "Refresh in Ns" line is pushed once a second. The countdown stops when the board closes. Card images are built once per fetch, and each tick only changes the countdown text.
+The provider fetches every source every 2 minutes. It also fetches immediately on session lock, on resume from sleep, and when a widget comes on screen with data older than 2 minutes. Each card shows the clock time of its next refresh ("Next refresh 2:43 AM"). It isn't a ticking countdown, because every widget update re-renders the whole card and a once-a-second push made the card flicker. Cards are pushed once per fetch.
 
 A source that answers HTTP 429 is skipped for 10 minutes, so the 2-minute cadence can't keep a rate limit tripped. If one source fails, that row falls back to its last good value from `%LOCALAPPDATA%\LockWidgets\cache.v2.json`, shown dimmed. Errors are logged to `log.jsonl` in the same folder, with the root exception and stack trace.
 
