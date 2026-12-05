@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Registered as a loose layout by install.ps1 (Add-AppxPackage -Register, needs Developer Mode). -->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
+  xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap uap3 com rescap">
+
+  <Identity Name="LockWidgets" Publisher="CN=LockWidgets" Version="1.0.3.0" ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>Lock Widgets</DisplayName>
+    <PublisherDisplayName>LockWidgets</PublisherDisplayName>
+    <Logo>Assets\icon.png</Logo>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.22621.0" MaxVersionTested="10.0.26300.0" />
+    <!-- Must match the Microsoft.WindowsAppSDK NuGet version in src/LockWidgets.csproj -->
+    <PackageDependency Name="Microsoft.WindowsAppRuntime.2" MinVersion="2.7.0.0"
+      Publisher="CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-us" />
+  </Resources>
+
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+
+  <Applications>
+    <Application Id="App" Executable="LockWidgets.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="Lock Widgets" Description="GitHub heatmap and AI agent quota widgets"
+        BackgroundColor="transparent" Square150x150Logo="Assets\icon.png" Square44x44Logo="Assets\icon.png"
+        AppListEntry="none" />
+      <Extensions>
+        <com:Extension Category="windows.comServer">
+          <com:ComServer>
+            <com:ExeServer Executable="LockWidgets.exe" DisplayName="LockWidgets">
+              <com:Class Id="6a7aaf87-d880-47cb-b566-2e7c45339df6" DisplayName="LockWidgets" />
+            </com:ExeServer>
+          </com:ComServer>
+        </com:Extension>
+        <uap3:Extension Category="windows.appExtension">
+          <uap3:AppExtension Name="com.microsoft.windows.widgets" DisplayName="Lock Widgets" Id="LockWidgets" PublicFolder="Assets">
+            <uap3:Properties>
+              <WidgetProvider>
+                <ProviderIcons>
+                  <Icon Path="Assets\icon.png" />
+                </ProviderIcons>
+                <Activation>
+                  <CreateInstance ClassId="6a7aaf87-d880-47cb-b566-2e7c45339df6" />
+                </Activation>
+                <Definitions>
+                  <!-- Lock screen only offers widgets that support the small size. -->
+                  <!-- Ids are stable (pins and code key off them); only the display names are jokes. -->
+                  <Definition Id="GitHub_Heatmap" DisplayName="Commit or It Didn't Happen"
+                    Description="Your GitHub contributions for the last 17 weeks and your current streak">
+                    <Capabilities>
+                      <Capability><Size Name="small" /></Capability>
+                    </Capabilities>
+                    <ThemeResources>
+                      <Icons><Icon Path="Assets\icon_heatmap.png" /></Icons>
+                      <Screenshots><Screenshot Path="Assets\shot_heatmap_dark.png" DisplayAltText="GitHub contribution heatmap" /></Screenshots>
+                      <!-- Picker previews rendered from live data at install time (LockWidgets.exe preview mode). -->
+                      <DarkMode>
+                        <Icons><Icon Path="Assets\icon_heatmap.png" /></Icons>
+                        <Screenshots><Screenshot Path="Assets\shot_heatmap_dark.png" DisplayAltText="GitHub contribution heatmap" /></Screenshots>
+                      </DarkMode>
+                      <LightMode>
+                        <Icons><Icon Path="Assets\icon_heatmap.png" /></Icons>
+                        <Screenshots><Screenshot Path="Assets\shot_heatmap_light.png" DisplayAltText="GitHub contribution heatmap" /></Screenshots>
+                      </LightMode>
+                    </ThemeResources>
+                  </Definition>
+                  <Definition Id="Agent_Quotas" DisplayName="Tokens Until I Have to Think"
+                    Description="Quota left on Claude Code, Codex and Antigravity, with reset countdowns when it runs low">
+                    <Capabilities>
+                      <Capability><Size Name="small" /></Capability>
+                    </Capabilities>
+                    <ThemeResources>
+                      <Icons><Icon Path="Assets\icon_quotas.png" /></Icons>
+                      <Screenshots><Screenshot Path="Assets\shot_quotas_dark.png" DisplayAltText="AI agent quota bars" /></Screenshots>
+                      <!-- Picker previews rendered from live data at install time (LockWidgets.exe preview mode). -->
+                      <DarkMode>
+                        <Icons><Icon Path="Assets\icon_quotas.png" /></Icons>
+                        <Screenshots><Screenshot Path="Assets\shot_quotas_dark.png" DisplayAltText="AI agent quota bars" /></Screenshots>
+                      </DarkMode>
+                      <LightMode>
+                        <Icons><Icon Path="Assets\icon_quotas.png" /></Icons>
+                        <Screenshots><Screenshot Path="Assets\shot_quotas_light.png" DisplayAltText="AI agent quota bars" /></Screenshots>
+                      </LightMode>
+                    </ThemeResources>
+                  </Definition>
+                </Definitions>
+              </WidgetProvider>
+            </uap3:Properties>
+          </uap3:AppExtension>
+        </uap3:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+</Package>
