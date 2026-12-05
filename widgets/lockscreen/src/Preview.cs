@@ -67,6 +67,7 @@ static class Preview
         var (bmp, g, fg, sub) = Shot(dark);
         using (g)
         {
+            Text(g, Cards.Reset(quotas, now), 22, false, sub, 0, H - 30);
             float rowH = H / 3f, cellW = (W - 152) / 3f;
             for (int i = 0; i < quotas.Length && i < 3; i++)
             {
@@ -78,8 +79,7 @@ static class Preview
                     var w = q.Windows[j];
                     float x = 152 + j * cellW;
                     var label = Text(g, w.Label + " ", 24, false, sub, x, y);
-                    var v = Text(g, $"{w.Remaining:0}", 24, true, q.Stale ? sub : fg, x + label.Width - 2, y);
-                    if (w.Remaining < 40 && w.ResetAt is { } r) Text(g, $" ↻{Cards.Short(r - now)}", 24, false, sub, x + label.Width + v.Width - 8, y);
+                    Text(g, $"{w.Remaining:0}", 24, true, q.Stale ? sub : fg, x + label.Width - 2, y);
                     using var bar = Image.FromStream(new MemoryStream(Render.BarPng(w.Remaining, q.Stale, dark)));
                     g.DrawImage(bar, x, y + 36, cellW - 16, (cellW - 16) * bar.Height / bar.Width);
                 }
@@ -120,6 +120,9 @@ static class Preview
         Check(Collector.Streak([D(3, 1), D(2, 2), D(1, 1), D(0, 0)]) == 3, "streak tolerates empty today");
         Check(Collector.Streak([D(2, 1), D(1, 0), D(0, 4)]) == 1, "streak breaks on gap");
         var png = Render.HeatmapPng(new Heatmap(1, 1, [.. Enumerable.Range(0, 119).Select(i => D(118 - i, i % 5))]), dark: true);
+        var t = DateTimeOffset.UtcNow;
+        Check(Cards.Reset([new("A", [new("5h", 30, t.AddHours(2))]), new("B", [new("Wk", 10, t.AddDays(3)), new("5h", 90, null)])], t) == "B Wk ↻3d"
+              && Cards.Reset([new("A", [new("5h", 41, t)])], t) == "", "footer reset picks the tightest window under 40%");
         Check(png.Length < 3000, $"heatmap PNG stays small for the widget host ({png.Length} bytes)");
     }
 

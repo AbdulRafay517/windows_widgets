@@ -22,7 +22,7 @@ static class Cards
         """;
 
     // One aligned row per provider: name column + one cell per window ("5h 91", hairline bar beneath).
-    // A reset countdown shows only on windows under 40% left, when it is actually worth knowing.
+    // Cells stay one line wide; the reset of the tightest window under 40% goes in the footer, left of the refresh timer.
     // ${refresh} ("Refresh in 87s") is injected by Provider on every 1s tick, not built here.
     const string Quotas = """
         {"type":"AdaptiveCard","$schema":"http://adaptivecards.io/schemas/adaptive-card.json","version":"1.5","body":[
@@ -32,15 +32,16 @@ static class Cards
             {"type":"Column","$data":"${cells}","width":"stretch","items":[
               {"type":"RichTextBlock","$when":"${label != ''}","inlines":[
                 {"type":"TextRun","text":"${label} ","size":"small","isSubtle":true},
-                {"type":"TextRun","text":"${value}","size":"small","weight":"bolder","isSubtle":"${stale}"},
-                {"type":"TextRun","text":"${reset}","size":"small","isSubtle":true}]},
+                {"type":"TextRun","text":"${value}","size":"small","weight":"bolder","isSubtle":"${stale}"}]},
               {"type":"Image","$when":"${dark != ''}","url":"${if($host.hostTheme == 'light', light, dark)}","altText":"${alt}","size":"stretch","spacing":"none"}]}]},
-          {"type":"TextBlock","text":"${$root.refresh}","size":"small","isSubtle":true,"horizontalAlignment":"right","spacing":"small","wrap":false}]}
+          {"type":"ColumnSet","spacing":"small","columns":[
+            {"type":"Column","width":"stretch","items":[{"type":"TextBlock","text":"${$root.reset}","size":"small","isSubtle":true,"wrap":false}]},
+            {"type":"Column","width":"auto","items":[{"type":"TextBlock","text":"${$root.refresh}","size":"small","isSubtle":true,"wrap":false}]}]}]}
         """;
 
     const int MinCells = 3;
 
-    record Cell(string label, string value, string reset, bool stale, string dark, string light, string alt);
+    record Cell(string label, string value, bool stale, string dark, string light, string alt);
 
     public static (string template, string data) For(string definitionId, Snapshot s, DateTimeOffset now) =>
         definitionId == "GitHub_Heatmap" ? (Heatmap, HeatmapData(s.GitHub)) : (Quotas, QuotaData(s.Quotas, now));
@@ -60,23 +61,29 @@ static class Cards
 
     static string QuotaData(Quota[] quotas, DateTimeOffset now) => JsonSerializer.Serialize(new
     {
-        rows = quotas.Select(q => new { name = q.Name, stale = q.Stale, cells = Cells(q, now) }),
+        rows = quotas.Select(q => new { name = q.Name, stale = q.Stale, cells = Cells(q) }),
+        reset = Reset(quotas, now),
     });
 
-    static IEnumerable<Cell> Cells(Quota q, DateTimeOffset now)
+    // "Claude Wk ↻13h": the one reset worth knowing, or nothing while every window is above 40%.
+    public static string Reset(Quota[] quotas, DateTimeOffset now) =>
+        quotas.SelectMany(q => q.Windows.Where(w => w.Remaining < 40 && w.ResetAt is not null).Select(w => (q, w)))
+            .OrderBy(x => x.w.Remaining)
+            .Select(x => $"{x.q.Name} {x.w.Label} ↻{Short(x.w.ResetAt!.Value - now)}").FirstOrDefault() ?? "";
+
+    static IEnumerable<Cell> Cells(Quota q)
     {
         List<Cell> cells = q.Windows.Length == 0
-            ? [new Cell("no data", "", "", true, "", "", "")]
+            ? [new Cell("no data", "", true, "", "", "")]
             : q.Windows.Select(w => new Cell(
                 w.Label,
                 $"{w.Remaining:0}",
-                w.Remaining < 40 && w.ResetAt is { } r ? $" ↻{Short(r - now)}" : "",
                 q.Stale,
                 Render.DataUri(Render.BarPng(w.Remaining, q.Stale, dark: true)),
                 Render.DataUri(Render.BarPng(w.Remaining, q.Stale, dark: false)),
                 $"{q.Name} {w.Label}: {w.Remaining:0}% left")).ToList();
         // Empty padding cells keep every row's bars the same width.
-        return cells.Concat(Enumerable.Repeat(new Cell("", "", "", false, "", "", ""), Math.Max(0, MinCells - cells.Count)));
+        return cells.Concat(Enumerable.Repeat(new Cell("", "", false, "", "", ""), Math.Max(0, MinCells - cells.Count)));
     }
 
     // Adaptive Card semantic severity; Render maps it to the validated status colors.
